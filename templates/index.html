@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwayamEccha – Discover Compatibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="brand">SwayamEccha – Discover Compatibility Through Shared Interests 💕</h1>
+      <p class="tagline">Because true harmony begins with your own wishes.</p>
+      <div class="theme-toggle-wrap">
+        <button type="button" id="theme-toggle" class="btn ghost" aria-pressed="false" title="Toggle theme">Dark Mode ◐</button>
+      </div>
+    </header>
+
+    <main class="card">
+      <form method="POST" class="form" autocomplete="off">
+        <div class="fields">
+          <div class="field">
+            <label for="partner1">Partner 1 Interests ✍️</label>
+            <textarea id="partner1" name="partner1" rows="4" placeholder="e.g., music, reading, travelling, cooking">{{ p1_raw }}</textarea>
+            <small>Enter comma-separated interests.</small>
+          </div>
+          <div class="field">
+            <label for="partner2">Partner 2 Interests ✍️</label>
+            <textarea id="partner2" name="partner2" rows="4" placeholder="e.g., music, movies, hiking, photography">{{ p2_raw }}</textarea>
+            <small>Enter comma-separated interests.</small>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary">Check Compatibility 💖</button>
+          <a href="/" class="btn ghost" role="button">Try Again 🔁</a>
+        </div>
+      </form>
+
+      {% if results %}
+      <section class="results" aria-live="polite">
+        <div class="compat-wrap">
+          <div class="compat">
+            <div class="compat-number">{{ '%.2f' % results.compatibility }}%</div>
+            <div class="compat-text">Compatibility</div>
+          </div>
+          <div class="heart-progress" title="Compatibility">
+            {% set pct = results.compatibility %}
+            <svg viewBox="0 0 120 110" class="heart-svg" aria-hidden="true">
+              <defs>
+                <clipPath id="heart-clip">
+                  <path d="M60 100 L20 60 A25 25 0 1 1 60 35 A25 25 0 1 1 100 60 Z" />
+                </clipPath>
+              </defs>
+              <rect x="0" y="0" width="120" height="110" style="fill: var(--heart-bg);" clip-path="url(#heart-clip)" />
+              <rect x="0" y="0" width="{{ 1.2 * pct }}" height="110" style="fill: var(--heart-fill);" clip-path="url(#heart-clip)" />
+              <path d="M60 100 L20 60 A25 25 0 1 1 60 35 A25 25 0 1 1 100 60 Z" fill="none" style="stroke: var(--heart-stroke);" stroke-width="2" />
+            </svg>
+          </div>
+        </div>
+
+        <p class="message">{{ results.message }}</p>
+
+        <div class="lists">
+          <div class="list-box">
+            <h3>Common Interests 🤝</h3>
+            {% if results.common %}
+              <ul>
+                {% for item in results.common %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="muted">No common interests yet — time to explore together! 🌟</p>
+            {% endif %}
+          </div>
+
+          <div class="list-box">
+            <h3>Partner 1 Unique 🌷</h3>
+            {% if results.unique_p1 %}
+              <ul>
+                {% for item in results.unique_p1 %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="muted">All matched or waiting to be discovered ✨</p>
+            {% endif %}
+          </div>
+
+          <div class="list-box">
+            <h3>Partner 2 Unique 🌸</h3>
+            {% if results.unique_p2 %}
+              <ul>
+                {% for item in results.unique_p2 %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="muted">All matched or waiting to be discovered ✨</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+    </main>
+
+    <footer class="footer">Made with ❤️ by SwayamEccha Team.</footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === 'light') {
+        root.setAttribute('data-theme', saved);
+      } else {
+        root.setAttribute('data-theme', 'light');
+      }
+
+      const btn = document.getElementById('theme-toggle');
+      const applyLabel = () => {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        btn.setAttribute('aria-pressed', String(isDark));
+        btn.textContent = isDark ? 'Light Mode ◑' : 'Dark Mode ◐';
+      };
+      if (btn) {
+        applyLabel();
+        btn.addEventListener('click', () => {
+          const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          applyLabel();
+        });
+      }
+
+      const first = document.getElementById('partner1');
+      if (first && !first.value) first.focus();
+    });
+  </script>
+</body>
+</html>
